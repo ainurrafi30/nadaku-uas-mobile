@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Wajib agar aplikasi dapat mengakses Deezer API pada build release. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="nadaku"
         android:name="${applicationName}"
