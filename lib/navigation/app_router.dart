@@ -6,6 +6,7 @@ import '../screens/main_shell.dart';
 import '../screens/not_found_screen.dart';
 import '../screens/player_screen.dart';
 import '../screens/playlist_detail_screen.dart';
+import '../screens/related_artists_screen.dart';
 import 'app_routes.dart';
 
 /// Tabel rute terpusat: memetakan nama rute (dan argumennya) ke halaman.
@@ -41,6 +42,15 @@ class AppRouter {
       return _page(
         settings,
         PlaylistDetailScreen(playlistId: args.playlistId),
+      );
+    }
+    if (name == AppRoutes.relatedArtists && args is RelatedArtistsArgs) {
+      return _page(
+        settings,
+        RelatedArtistsScreen(
+          artistId: args.artistId,
+          artistName: args.artistName,
+        ),
       );
     }
     return null;

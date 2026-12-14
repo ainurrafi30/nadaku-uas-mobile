@@ -8,6 +8,7 @@ class AppRoutes {
   static const String artist = '/artist';
   static const String album = '/album';
   static const String playlist = '/playlist';
+  static const String relatedArtists = '/related-artists';
 }
 
 /// Argumen bertipe untuk rute [AppRoutes.artist].
@@ -31,4 +32,12 @@ class PlaylistArgs {
   const PlaylistArgs({required this.playlistId});
 
   final String playlistId;
+}
+
+/// Argumen bertipe untuk rute [AppRoutes.relatedArtists].
+class RelatedArtistsArgs {
+  const RelatedArtistsArgs({required this.artistId, this.artistName});
+
+  final int artistId;
+  final String? artistName;
 }

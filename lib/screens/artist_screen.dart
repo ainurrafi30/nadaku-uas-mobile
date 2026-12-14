@@ -154,6 +154,25 @@ class _ArtistBody extends StatelessWidget {
             ),
           ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).pushNamed<void>(
+                  AppRoutes.relatedArtists,
+                  arguments: RelatedArtistsArgs(
+                    artistId: artist.id,
+                    artistName: artist.name,
+                  ),
+                ),
+                icon: const Icon(Icons.people_alt_outlined),
+                label: const Text('Artis serupa'),
+              ),
+            ),
+          ),
+        ),
         if (topTracks.isNotEmpty) ...[
           const SliverToBoxAdapter(child: SectionHeader('Lagu populer')),
           SliverList(

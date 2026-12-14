@@ -244,6 +244,18 @@ class DeezerService {
     return ArtistDetail(artist: artist, topTracks: topTracks, albums: albums);
   }
 
+  /// Artis serupa dengan artis [id] (endpoint /artist/{id}/related).
+  Future<List<Artist>> fetchRelatedArtists(int id, {int limit = 20}) async {
+    final body = await _getJson(
+      '/artist/$id/related',
+      query: <String, String>{'limit': '$limit'},
+    );
+    return _dataList(body)
+        .map((json) => Artist.fromJson(json))
+        .where((artist) => artist.id != 0)
+        .toList();
+  }
+
   Future<AlbumDetail> fetchAlbumDetail(int id) async {
     final body = await _getJson('/album/$id');
     final album = Album.fromJson(body);
