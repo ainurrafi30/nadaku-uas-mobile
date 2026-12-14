@@ -2,6 +2,7 @@
 ///
 /// Respons API bisa saja memuat nilai null atau tipe yang berbeda dari dugaan,
 /// sehingga setiap pembacaan diberi nilai cadangan agar aplikasi tidak crash.
+library;
 
 int asInt(Object? value, {int fallback = 0}) {
   if (value is int) return value;

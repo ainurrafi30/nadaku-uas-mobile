@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// Mencatat perpindahan halaman ke konsol (hanya tampil saat debug).
@@ -9,12 +8,16 @@ class AppNavigatorObserver extends NavigatorObserver {
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    debugPrint('[Navigasi] push ${_label(route)} (dari ${_label(previousRoute)})');
+    debugPrint(
+      '[Navigasi] push ${_label(route)} (dari ${_label(previousRoute)})',
+    );
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    debugPrint('[Navigasi] pop ${_label(route)} (kembali ke ${_label(previousRoute)})');
+    debugPrint(
+      '[Navigasi] pop ${_label(route)} (kembali ke ${_label(previousRoute)})',
+    );
   }
 
   @override

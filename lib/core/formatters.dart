@@ -1,4 +1,5 @@
 /// Fungsi pemformat tampilan (durasi, angka, tanggal) dalam bahasa Indonesia.
+library;
 
 String formatClock(Duration duration) {
   final totalSeconds = duration.inSeconds < 0 ? 0 : duration.inSeconds;
