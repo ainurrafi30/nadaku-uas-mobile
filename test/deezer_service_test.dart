@@ -200,4 +200,40 @@ void main() {
       await expectLater(service.fetchChartTracks(), _apiError(ApiErrorType.network));
     });
   });
+
+  group('Artis serupa (halaman baru UAS)', () {
+    test('mengubah JSON menjadi daftar Artist dan memakai endpoint related', () async {
+      late http.Request captured;
+      final service = _service((request) async {
+        captured = request;
+        return _json(
+          '{"data":[{"id":5,"name":"Justice","nb_fan":120000,"picture_medium":"https://example.com/j.jpg"},'
+          '{"id":0,"name":"Tanpa Id"}],"total":2}',
+        );
+      });
+
+      final artists = await service.fetchRelatedArtists(27, limit: 5);
+
+      expect(captured.url.path, '/artist/27/related');
+      expect(captured.url.queryParameters['limit'], '5');
+      expect(artists, hasLength(1));
+      expect(artists.first.name, 'Justice');
+      expect(artists.first.fans, 120000);
+    });
+
+    test('respons kosong menghasilkan daftar kosong', () async {
+      final service = _service((request) async => _json('{"data":[],"total":0}'));
+
+      expect(await service.fetchRelatedArtists(27), isEmpty);
+    });
+
+    test('status server 500 menjadi ApiException bertipe server', () async {
+      final service = _service((request) async => _json('{}', status: 500));
+
+      await expectLater(
+        service.fetchRelatedArtists(27),
+        _apiError(ApiErrorType.server),
+      );
+    });
+  });
 }
