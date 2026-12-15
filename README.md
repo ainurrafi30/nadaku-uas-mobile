@@ -4,7 +4,7 @@ Aplikasi pemutar preview lagu bergaya Spotify yang dibuat dengan **Flutter** dan
 Seluruh data lagu, artis, dan album diambil secara dinamis dari **Deezer Public API**.
 
 Repositori ini adalah **pengembangan lanjutan** dari proyek UTS Pemrograman Mobile (repositori UTS
-terpisah dan tidak diubah). Pada UAS ditambahkan **satu UI baru (Playlist saya)** dan **sistem navigasi**
+terpisah dan tidak diubah). Pada UAS ditambahkan **fitur Playlist saya**, halaman **Artis serupa** (data dari API), dan **sistem navigasi**
 berbasis named routes.
 
 - Penulis: Ahmad Ainur Rafi (NIM 240605110020)
@@ -16,12 +16,14 @@ berbasis named routes.
 |---|---|
 | **Ditambahkan** | UI **Playlist saya**: tab Playlist, halaman detail playlist, lembar "Tambah ke playlist", dialog buat/ubah nama/hapus playlist |
 | **Ditambahkan** | Penyimpanan playlist di perangkat (`PlaylistsController` + SharedPreferences) |
+| **Ditambahkan** | Halaman **Artis serupa** (`/related-artists`): mengambil data dari Deezer API (`/artist/{id}/related`) dengan `FutureBuilder` (loading, success, error), dibuka dari tombol "Artis serupa" di halaman detail artis |
 | **Ditambahkan** | Halaman **Halaman tidak ditemukan** untuk rute yang tidak terdaftar |
 | **Dikembangkan** | **Sistem navigasi**: tabel rute terpusat (named routes + `onGenerateRoute` + argumen bertipe), `onUnknownRoute`, transisi geser untuk pemutar, dan `NavigatorObserver` |
 | **Dikembangkan** | Navigasi utama dari 3 menjadi **4 tab**, dengan penanganan tombol kembali (`PopScope`) |
 | **Di-improve** | Setiap lagu punya **menu opsi (titik tiga)**: Tambah ke playlist, Lihat artis, Lihat album |
 | **Di-improve** | Halaman Sedang diputar punya tombol Tambah ke playlist; geser untuk menghapus lagu dari playlist dengan tombol Urungkan |
-| **Di-improve** | Pengujian otomatis bertambah dari 35 menjadi **50** kasus |
+| **Di-improve** | Izin `INTERNET` ditambahkan ke manifest utama Android sehingga build release dapat mengakses API |
+| **Di-improve** | Pengujian otomatis bertambah dari 35 menjadi **53** kasus |
 
 Tidak ada package baru yang ditambahkan.
 
@@ -36,6 +38,7 @@ Semua halaman didaftarkan di `lib/navigation/` dan dibuka dengan `Navigator.push
 | `/artist` | `ArtistScreen` | `ArtistArgs(id, name)` |
 | `/album` | `AlbumScreen` | `AlbumArgs(id, title)` |
 | `/playlist` | `PlaylistDetailScreen` | `PlaylistArgs(playlistId)` |
+| `/related-artists` | `RelatedArtistsScreen` | `RelatedArtistsArgs(artistId, artistName)` |
 | rute lain | `NotFoundScreen` (lewat `onUnknownRoute`) | - |
 
 Rute yang tidak dikenal, atau rute yang dipanggil tanpa argumen yang sesuai, ditangani oleh
@@ -47,6 +50,7 @@ Rute yang tidak dikenal, atau rute yang dipanggil tanpa argumen yang sesuai, dit
 - **Pencarian lagu** dengan jeda otomatis (debounce).
 - **Pemutar preview 30 detik**: putar/jeda, geser posisi, sebelumnya/berikutnya, ulangi, dan pemutar mini.
 - **Detail artis** dan **detail album**.
+- **Artis serupa**: rekomendasi artis dari Deezer, dapat dibuka dari halaman detail artis.
 - **Lagu favorit** dan **playlist** yang disimpan lokal di perangkat.
 - **FutureBuilder** untuk kondisi *loading*, *success*, dan *error* (tombol "Coba lagi").
 
@@ -65,11 +69,11 @@ Sumber data: [Deezer API](https://developers.deezer.com/api) (tanpa API key untu
 
 ## Langkah menjalankan aplikasi
 
-Prasyarat: [Flutter SDK](https://docs.flutter.dev/get-started/install), perangkat Android atau emulator, dan internet.
+Prasyarat: [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart 3.9 atau lebih baru), perangkat Android atau emulator, dan koneksi internet.
 
 ```bash
-git clone <URL-REPOSITORI-INI>
-cd <nama-folder>
+git clone https://github.com/ainurrafi30/nadaku-uas-mobile.git
+cd nadaku-uas-mobile
 flutter pub get
 flutter run
 ```
@@ -77,11 +81,7 @@ flutter run
 Catatan:
 
 1. Jalankan di **Android atau iOS**. Versi web tidak didukung karena Deezer API tidak mengizinkan permintaan lintas-origin dari browser.
-2. Izin internet harus ada di `android/app/src/main/AndroidManifest.xml` (di atas tag `<application>`):
-
-   ```xml
-   <uses-permission android:name="android.permission.INTERNET"/>
-   ```
+2. Izin internet (`android.permission.INTERNET`) sudah tercantum di `android/app/src/main/AndroidManifest.xml`, sehingga tidak perlu ditambahkan manual, baik untuk `flutter run` maupun `flutter build apk --release`.
 
 3. Preview lagu hanya berdurasi 30 detik dan sebagian lagu tidak memiliki preview.
 
@@ -95,9 +95,9 @@ lib/
 ├── navigation/                # [UAS] AppRoutes, AppRouter, AppNavigatorObserver
 ├── services/                  # DeezerService, pemutar, favorit, PlaylistsController
 ├── screens/                   # Beranda, Cari, Favorit, Playlist, detail playlist,
-│                              # Pemutar, Artis, Album, Halaman tidak ditemukan
+│                              # Pemutar, Artis, Artis serupa, Album, Halaman tidak ditemukan
 └── widgets/                   # komponen yang dipakai ulang (+ dialog dan lembar playlist)
-test/                          # pengujian unit dan widget (50 kasus)
+test/                          # pengujian unit dan widget (53 kasus)
 ```
 
 ## Pengujian
@@ -109,8 +109,10 @@ flutter test
 
 ## Tangkapan layar
 
-Letakkan tangkapan layar di `docs/screenshots/` lalu tautkan di sini, misalnya:
+| Beranda | Detail artis | Artis serupa (baru) |
+|---|---|---|
+| ![Beranda](docs/screenshots/beranda.jpg) | ![Detail artis](docs/screenshots/artis.jpg) | ![Artis serupa](docs/screenshots/artis-serupa.jpg) |
 
-```markdown
-![Playlist saya](docs/screenshots/playlist.png)
-```
+| Tab Playlist (baru) | Detail playlist (baru) | Hapus lagu dengan geser (baru) |
+|---|---|---|
+| ![Tab Playlist](docs/screenshots/playlist.jpg) | ![Detail playlist](docs/screenshots/playlist-detail.jpg) | ![Hapus lagu](docs/screenshots/hapus-lagu.jpg) |
